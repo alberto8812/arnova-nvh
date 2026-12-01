@@ -2,7 +2,7 @@
   "eyebrow": "Testimonios en video",
   "headline": "Nuestros clientes te lo cuentan",
   "headlineItalic": "mejor que cualquiera.",
-  "subline": "Pasá el cursor para ver un adelanto — hacé clic para verlo completo.",
+  "subline": "Haga clic para ver la historia completa.",
   "watchFullLabelTemplate": "Ver video completo: {title}",
   "closeVideoLabel": "Cerrar video"
 }
