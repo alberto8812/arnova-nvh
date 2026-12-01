@@ -7,6 +7,15 @@ import { Container } from "@/components/ui";
 
 const VP = { once: true, amount: 0.2 } as const;
 
+// Extracts the 11-char video id from a YouTube watch/short/embed/youtu.be URL.
+// Returns null for any other URL (e.g. a self-hosted .mp4), which keeps <video>.
+function getYouTubeId(url: string): string | null {
+  const m = url.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+  );
+  return m ? m[1] : null;
+}
+
 export function VideosSection() {
   const { videos, videosSection } = useContent();
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
@@ -190,24 +199,56 @@ function VideoModal({ video, onClose }: VideoModalProps) {
     >
       {rendered && (
         <div className="relative">
-          <video
-            key={rendered.url}
-            src={rendered.url}
-            poster={rendered.poster}
-            controls
-            autoPlay
-            playsInline
-            className="block w-full bg-neutral-800"
-            style={{
-              borderRadius: "20px",
-              aspectRatio: "9/16",
-              maxHeight: "80vh",
-              objectFit: "contain",
-            }}
-          />
+          {/* The player is mounted only while `video` is set: closing unmounts it
+              immediately so playback stops, without waiting for the fade-out's
+              transitionend (which may never fire, e.g. with reduced motion).
+              During the fade-out a static poster keeps the dialog's size. */}
+          {!video ? (
+            <img
+              src={rendered.poster}
+              alt=""
+              className="block w-full bg-neutral-800 object-cover"
+              style={{
+                borderRadius: "20px",
+                aspectRatio: getYouTubeId(rendered.url) ? "16/9" : "9/16",
+                maxHeight: "80vh",
+              }}
+            />
+          ) : getYouTubeId(rendered.url) ? (
+            <iframe
+              key={rendered.url}
+              src={`https://www.youtube-nocookie.com/embed/${getYouTubeId(rendered.url)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+              title={rendered.t}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="block w-full border-0 bg-neutral-800"
+              style={{
+                borderRadius: "20px",
+                aspectRatio: "16/9",
+                maxHeight: "80vh",
+              }}
+            />
+          ) : (
+            <video
+              key={rendered.url}
+              src={rendered.url}
+              poster={rendered.poster}
+              controls
+              autoPlay
+              playsInline
+              className="block w-full bg-neutral-800"
+              style={{
+                borderRadius: "20px",
+                aspectRatio: "9/16",
+                maxHeight: "80vh",
+                objectFit: "contain",
+              }}
+            />
+          )}
 
           <div
-            className="absolute left-4 top-4 flex items-center gap-[9px] rounded-full px-3.5 py-2 bg-neutral-50/94"
+            className="pointer-events-none absolute left-4 top-4 flex items-center gap-[9px] rounded-full px-3.5 py-2 bg-neutral-50/94"
             style={{ boxShadow: "var(--shadow-brand-md)" }}
           >
             <span className="font-mono text-xs font-medium text-brand-900">

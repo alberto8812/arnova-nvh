@@ -211,8 +211,8 @@ input[type="range"]::-moz-range-thumb {
   padding: 0;
   border: none;
   background: transparent;
-  /* Vertical 9:16 video capped at 80vh — width follows that height */
-  max-width: min(45vh, 92vw);
+  /* Horizontal 16:9 YouTube embed capped at 80vh — width follows that height */
+  max-width: min(142vh, 960px, 92vw);
   width: 100%;
   margin: auto;
   opacity: 0;
